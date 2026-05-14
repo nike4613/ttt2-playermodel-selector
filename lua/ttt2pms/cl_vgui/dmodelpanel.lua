@@ -17,7 +17,7 @@
 ---@field private plymodel? Playermodel
 ---@field package userColorMode PLAYERMODEL_COLOR_MODE
 ---@field package userColor Color
----@field package serverColor Color
+---@field serverColor Color
 ---@field private plyColor Color
 ---@field private updTime number
 ---@field package serverModelOpts? PlayermodelServer

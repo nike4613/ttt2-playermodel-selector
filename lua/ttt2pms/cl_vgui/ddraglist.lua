@@ -128,6 +128,11 @@ function DDragList_TTT2PMS:InsertItem(item, idx)
 
     self:InvalidateLayout(false)
     self.dirty = true
+
+    local cb = self.callbacks.changed
+    if cb then
+        cb(self)
+    end
 end
 
 ---Adds an item to the drag list.
@@ -174,6 +179,11 @@ function DDragList_TTT2PMS:RemoveItem(item)
     self.idMap[id] = nil
 
     self.dirty = true
+
+    local cb = self.callbacks.changed
+    if cb then
+        cb(self)
+    end
 end
 
 ---Get the number of items in this list.
@@ -616,6 +626,11 @@ function DDragList_TTT2PMS:MoveItemIdTo(id, idx)
     if finalIndex ~= oldIndex then
         self.dirty = true
         self:InvalidateLayout(false)
+
+        local cb = self.callbacks.changed
+        if cb then
+            cb(self)
+        end
     end
 end
 
@@ -633,6 +648,11 @@ function DDragList_TTT2PMS:ShuffleItem(from, to)
     if finalIndex ~= from then
         self.dirty = true
         self:InvalidateLayout(false)
+
+        local cb = self.callbacks.changed
+        if cb then
+            cb(self)
+        end
     end
 end
 
@@ -657,6 +677,24 @@ function DDragList_TTT2PMS:MoveItemIdRelative(id, rel)
     if finalIndex ~= oldIndex then
         self.dirty = true
         self:InvalidateLayout(false)
+
+        local cb = self.callbacks.changed
+        if cb then
+            cb(self)
+        end
+    end
+end
+
+---Inform the drag list (and its owner) that the value of an item was changed.
+---@param id any The item ID of the item which was changed.
+function DDragList_TTT2PMS:ReportItemChanged(id)
+    CheckId(self, id)
+    ---@cast id integer
+    -- for now, we don't actually care about [id], but we do want to be given a valid one
+
+    local cb = self.callbacks.changed
+    if cb then
+        cb(self)
     end
 end
 

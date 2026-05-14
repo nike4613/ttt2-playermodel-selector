@@ -49,6 +49,10 @@ function CLGAMEMODESUBMENU:Populate(parent)
                 }
             end
             row:SetDragList(dragList, hnd)
+            function row:OnModelChanged()
+                item.model = self:GetPlayerModel()
+                dragList:ReportItemChanged(hnd)
+            end
 
             row:InvalidateLayout(true)
             slot:SetTall(row:GetTall())

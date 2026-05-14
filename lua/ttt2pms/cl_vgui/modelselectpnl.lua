@@ -285,7 +285,6 @@ function ModelSelectorPanel_TTT2PMS:Init()
         self.availablePlayermodels = table.Copy(plymodels)
 
         table.sort(self.availablePlayermodels)
-        PrintTable(self.availablePlayermodels)
 
         self:_UpdateAvailableModels(self.pnlSearchBar:GetValue())
     end)
@@ -366,8 +365,6 @@ end
 
 function ModelSelectorPanel_TTT2PMS:PerformLayout()
     if self.modelDirty then
-        print("selector panel modelDirty")
-        PrintTable({ self.plymodel })
         self.pnlModel:SetPlayermodel(self.plymodel)
         self.pnlCmbColorMode:ChooseOptionValue(self.plymodel.colorMode or -1)
         self.pnlColorSelector:SetColor(self.plymodel.color)

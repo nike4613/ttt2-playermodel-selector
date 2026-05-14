@@ -48,6 +48,19 @@ function DPlyModelRow_TTT2PMS:Init()
     pnlModel:SetAnimated(true)
     pnlModel:SetLookAt(Vector(-100, 0, -11))
 
+    function pnlModel.DoClickInternal(_)
+        ttt2pms.cl.ShowModelSelectPopup({
+            initialModel = self:GetPlayerModel() or {},
+            userSettings = self.userSettings,
+            serverColor = self.pnlModel.serverColor,
+
+            OnSelected = function(model)
+                self:SetPlayerModel(model)
+                self:OnModelChanged()
+            end,
+        })
+    end
+
     --pnlModel.Angles = Angle(0, 0, 0)
     --pnlModel.Pos = Vector(-100, 0, -61)
 
@@ -173,10 +186,15 @@ function DPlyModelRow_TTT2PMS:SetPlayerModel(mdl)
 
     if mdl.colorMode == PLAYERMODEL_COLOR_MODE.MODEL then
         self:SetDisplayColor(mdl.color)
+    else
+        self:SetDisplayColor(nil)
     end
 
     self:InvalidateLayout()
 end
+
+---Override this function to be notified when this plymodelrow has its playermodel changed.
+function DPlyModelRow_TTT2PMS:OnModelChanged() end
 
 ---
 ---@param settings PlayermodelSettings
