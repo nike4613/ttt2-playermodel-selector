@@ -19,6 +19,15 @@ PLAYERMODEL_COLOR_MODE = {
 }
 
 ---@realm shared
+---@note When unique playermodels are disabled, a user may specify a Playermodel in the playermodel
+---field, which will always be used, -OR- they may enable useRandomModels in which case a
+---playermodel will be selected at random from the pool of randomModels.
+---
+---When unique playermodels are enabled, a user may specify a list of models in prioirtyModels, and
+---the user will be assigned the first model from that list which does not conflict with another
+---user's playermodel. If all of those are taken, then if they have useRandomModels enabled, they
+---are given a random model from randomModels which is not in use. If there are no such models, a
+---random model which is enabled by the server (and still available) is selected.
 ---@class PlayermodelSettings
 ---@field globalColor           Color                   The user global player color
 ---@field defaultColorMode      PLAYERMODEL_COLOR_MODE  The default playermodel color mode
