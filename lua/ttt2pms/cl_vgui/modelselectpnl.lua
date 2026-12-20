@@ -16,12 +16,20 @@ ttt2pms.cl = ttt2pms.cl or {}
 ---@field private serverColor Color
 ---
 ---@field private bodygroupsFormItems { skin: DNumberWangTTT2, bodygroups: table<number, DNumberWangTTT2> }
+---@field private bodygroupsAllRow Panel
 ---
 ---@field private availablePlayermodels table<string>
 ---
 local ModelSelectorPanel_TTT2PMS = {}
 
 local materialReset = Material("vgui/ttt/vskin/icon_reset")
+
+-- TODO: use actual icons for these
+local materialRandomOn = Material("vgui/ttt/vskin/icon_checkmark")
+local materialRandomOff = Material("vgui/ttt/vskin/icon_cross")
+-- TODO: decide on final colors for these
+local colorRandomOn = COLOR_OLIVE
+local colorRandomOff = COLOR_ORANGE
 
 local markerWarningNotOverridden = {}
 
@@ -238,7 +246,11 @@ function ModelSelectorPanel_TTT2PMS:Init()
         bodygroups = {},
     }
 
-    -- first, the skin item. this will always be present.
+    -- add the "all" row to bodygroups
+    self.bodygroupsAllRow = self:_MakeBodygroupAllRow(bodygroupsForm)
+    self.bodygroupsAllRow:SetVisible(false)
+
+    -- then the skin wang, which is always present (but hidden when no skin options)
     local skinWang = self:_MakeWangForBodygroup(
         bodygroupsForm,
         { random = false, value = 0 },
@@ -331,6 +343,78 @@ function ModelSelectorPanel_TTT2PMS:_UpdateAvailableModels(filter)
     self.pnlIconLayout:GetParent():InvalidateLayout(true)
 end
 
+local function MakeFormIconButton(form)
+    local formBtnIconPaint = function(self, w, h)
+        derma.SkinHook("Paint", "FormButtonIconTTT2", self, w, h)
+        return true
+    end
+
+    local btn = vgui.Create("DButtonTTT2", form)
+    btn:SetText("button_default")
+    btn:SetSize(32, 32)
+    btn.Paint = formBtnIconPaint
+    btn.roundedCorner = true
+    return btn
+end
+
+---@param state boolean
+function ModelSelectorPanel_TTT2PMS:_SetAllBodygroupRandomState(state)
+    self.plymodel.skin.random = state
+    for _, bg in pairs(self.plymodel.bodygroups) do
+        bg.random = state
+    end
+    self.modelDirty = true
+    self:InvalidateLayout()
+end
+
+function ModelSelectorPanel_TTT2PMS:_ResetAllBodygroupValues()
+    self.plymodel.bodygroups = {}
+    self.plymodel.skin = { random = false, value = 0 }
+    self.modelDirty = true
+    self:InvalidateLayout()
+end
+
+---@param form DFormTTT2
+---@return Panel panel
+function ModelSelectorPanel_TTT2PMS:_MakeBodygroupAllRow(form)
+    local left = vgui.Create("DLabelTTT2", form)
+    left:SetText("ttt2pms_select_model_bodygroups_all_btns_label")
+    left:SetTall(32)
+    function left:Paint(w, h)
+        derma.SkinHook("Paint", "FormLabelTTT2", self, w, h)
+    end
+
+    local randomOffBtn = MakeFormIconButton(form)
+    randomOffBtn.iconMaterial = materialRandomOff
+    randomOffBtn.colorBackground = colorRandomOff
+    randomOffBtn.roundedCorner = false
+    randomOffBtn.DoClick = function()
+        self:_SetAllBodygroupRandomState(false)
+    end
+
+    local randomOnBtn = MakeFormIconButton(form)
+    randomOnBtn.iconMaterial = materialRandomOn
+    randomOnBtn.colorBackground = colorRandomOn
+    randomOnBtn.roundedCorner = false
+    randomOnBtn.DoClick = function()
+        self:_SetAllBodygroupRandomState(true)
+    end
+
+    local resetBtn = MakeFormIconButton(form)
+    resetBtn:SetTall(32)
+    resetBtn.iconMaterial = materialReset
+    resetBtn.DoClick = function()
+        self:_ResetAllBodygroupValues()
+    end
+
+    -- param order is [left, right, buttonReset, buttonToggle, buttonRun]
+    -- display order is [left ---- right, buttonRun, buttonToggle, buttonReset]
+    -- we want to show [left ---- randomOffBtn, randomOnBtn, resetBtn]
+    form:AddItem(left, sizingFiller, resetBtn, randomOnBtn, randomOffBtn)
+
+    return left:GetParent()
+end
+
 ---@param form DFormTTT2
 ---@param bgrp BodygroupSettings
 ---@param label string
@@ -347,7 +431,8 @@ function ModelSelectorPanel_TTT2PMS:_MakeWangForBodygroup(form, bgrp, label)
         end,
         initial = bgrp.value,
         enableToggle = true,
-        -- TODO: toggleIconMaterial = { materialNotRandom, materialRandom }
+        toggleIconMaterial = { materialRandomOff, materialRandomOn },
+        toggleColorBackground = { colorRandomOff, colorRandomOn },
         toggleInitialState = bgrp.random and 2 or 1,
         OnClickToggle = function(_, state)
             local rand = state == 2
@@ -437,7 +522,8 @@ function ModelSelectorPanel_TTT2PMS:PerformLayout()
             if ct > 1 then
                 visibleRowCt = visibleRowCt + 1
 
-                local bgrp = self.plymodel.bodygroups[i] or { random = false, value = 0 }
+                local bgrp = self.plymodel.bodygroups[i]
+                    or { random = false, value = vals and #vals > 0 and vals[1] or 0 }
                 self.plymodel.bodygroups[i] = bgrp
                 bgrp.random = tobool(bgrp.random or false)
                 bgrp.value = tonumber(bgrp.value) or 0
@@ -466,6 +552,9 @@ function ModelSelectorPanel_TTT2PMS:PerformLayout()
                 end
             end
         end
+
+        -- enable the all row if we have more than one row
+        self.bodygroupsAllRow:SetVisible(visibleRowCt > 1)
 
         self.pnlFormBodygroups:InvalidateLayout(true)
         self.pnlFormBodygroups:SetVisible(visibleRowCt ~= 0)
