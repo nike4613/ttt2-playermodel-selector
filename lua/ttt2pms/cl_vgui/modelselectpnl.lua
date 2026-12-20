@@ -260,10 +260,10 @@ function ModelSelectorPanel_TTT2PMS:Init()
     skinWang:GetParent():SetVisible(false)
 
     -- lower panel
-    local lower = self:Add("DSizeToContents")
-    lower:Dock(TOP) -- fill remaining space in container
+    --local lower = self:Add("DSizeToContents")
+    --lower:Dock(TOP) -- fill remaining space in container
 
-    local searchBar = lower:Add("DTextEntryTTT2")
+    local searchBar = self:Add("DTextEntryTTT2")
     self.pnlSearchBar = searchBar
     searchBar:SetTall(32)
     searchBar:Dock(TOP)
@@ -282,8 +282,11 @@ function ModelSelectorPanel_TTT2PMS:Init()
     -- part of the outer scrollview.
     -- In the *non* popup case, though, I *think* we want to not be in its own scrollview.
 
+    local lowerSv = self:Add("DScrollPanelTTT2")
+    lowerSv:Dock(FILL)
+
     ---@type DIconLayout
-    local modelsIconLayout = lower:Add("DIconLayout")
+    local modelsIconLayout = lowerSv:Add("DIconLayout")
     self.pnlIconLayout = modelsIconLayout
     modelsIconLayout:Dock(TOP)
     modelsIconLayout:SetBorder(padding)
@@ -666,12 +669,12 @@ function ttt2pms.cl.ShowModelSelectPopup(options)
     frame:Center()
     frame:MakePopup()
 
-    local scroll = frame:Add("DScrollPanelTTT2")
-    scroll:Dock(FILL) -- fill remaining space in container
+    --local scroll = frame:Add("DScrollPanelTTT2")
+    --scroll:Dock(FILL) -- fill remaining space in container
 
     ---@type ModelSelectorPanel_TTT2PMS
-    local selectorPanel = scroll:Add("ModelSelectorPanel_TTT2PMS")
-    selectorPanel:Dock(TOP)
+    local selectorPanel = frame:Add("ModelSelectorPanel_TTT2PMS")
+    selectorPanel:Dock(FILL)
 
     selectorPanel:SetUserSettings(options.userSettings)
     selectorPanel:SetServerColor(options.serverColor)
