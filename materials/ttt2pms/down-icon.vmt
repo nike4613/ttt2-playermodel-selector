@@ -1,0 +1,11 @@
+"UnlitGeneric"
+{
+	"$basetexture" "ttt2pms/up-icon"
+	"$basetexturetransform" "center .5 .5 scale 1 1 rotate 180 translate 0 0"
+	"$nolod" 1
+	"$translucent" 1
+	"$distancealpha" 1
+	"$softedges" 0
+	"$vertexcolor" 1
+	"$vertexalpha" 1
+}

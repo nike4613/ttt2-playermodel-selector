@@ -35,7 +35,7 @@ local function PaintDragParentTrashZone(skin, pnl, w, h)
     local minDim = mathMin(w, h)
     local targetSize = minDim - 2 * ttt2pms.cl.plyModelRowVPadding
     -- max size is texture size
-    targetSize = mathMin(targetSize, matTrashIcon:GetTexture("$basetexture"):GetMappingHeight())
+    --targetSize = mathMin(targetSize, matTrashIcon:GetTexture("$basetexture"):GetMappingHeight())
 
     local tx = (w - targetSize) / 2
     local ty = (h - targetSize) / 2

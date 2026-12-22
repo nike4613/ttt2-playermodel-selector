@@ -89,7 +89,7 @@ PLAYERMODEL_COLOR_MODE = {
 ---@field skinAllowed           BodygroupServer?
 ---The set of skin values considered to be distinct.
 ---@field skinDistinct          BodygroupServer?
----The allowed values for each bodygroup. If a bodygroup is not specified, aall values are
+---The allowed values for each bodygroup. If a bodygroup is not specified, all values are
 ---permitted.
 ---@field bodygroupsAllowed     table<number,BodygroupServer>
 ---The values for each bodygroup considered to be distinct. If a bodygroup is not specified,

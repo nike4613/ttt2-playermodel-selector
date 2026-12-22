@@ -6,6 +6,10 @@ local Col2Vec = ttt2pms.util.Col2Vec
 ---@field package dragListId? any
 local DPlyModelRow_TTT2PMS = {}
 
+local matUp = Material("ttt2pms/up-icon")
+local matDown = Material("ttt2pms/down-icon")
+local matDupe = Material("ttt2pms/dupe-icon")
+
 function DPlyModelRow_TTT2PMS:Init()
     self.plymodel = nil
     self.userSettings = nil
@@ -100,7 +104,7 @@ function DPlyModelRow_TTT2PMS:Init()
     ---@param h number
     function pnlDragArea:Paint(w, h)
         -- TODO: better display for this
-        draw.RoundedBox(0, 0, 0, w, h, Color(255, 255, 255, 127))
+        draw.RoundedBoxEx(6, 0, 0, w, h, Color(255, 255, 255, 127), false, true, false, true)
     end
 
     local pnlBtnArea = self:Add("DPanelTTT2")
@@ -122,9 +126,17 @@ function DPlyModelRow_TTT2PMS:Init()
 
     -- TODO: these buttons currently look like ass. replace their paint with one that just draws an
     -- icon corresponding to the action
+
+    local formBtnIconPaint = function(self, w, h)
+        derma.SkinHook("Paint", "FormButtonIconTTT2", self, w, h)
+        return true
+    end
+
     local btnUp = pnlBtnArea:Add("DButtonTTT2")
     btnUp:Dock(TOP)
     btnUp:SetText("up")
+    btnUp.Paint = formBtnIconPaint
+    btnUp.material = matUp
     function btnUp.DoClick()
         if not self.dragList then
             return
@@ -134,6 +146,8 @@ function DPlyModelRow_TTT2PMS:Init()
     local btnDn = pnlBtnArea:Add("DButtonTTT2")
     btnDn:Dock(BOTTOM)
     btnDn:SetText("down")
+    btnDn.Paint = formBtnIconPaint
+    btnDn.material = matDown
     function btnDn.DoClick()
         if not self.dragList then
             return
@@ -143,6 +157,8 @@ function DPlyModelRow_TTT2PMS:Init()
     local btnDup = pnlBtnArea:Add("DButtonTTT2")
     btnDup:Dock(FILL)
     btnDup:SetText("dupe")
+    btnDup.Paint = formBtnIconPaint
+    btnDup.material = matDupe
     function btnDup.DoClick()
         if not self.dragList then
             return

@@ -24,12 +24,10 @@ local ModelSelectorPanel_TTT2PMS = {}
 
 local materialReset = Material("vgui/ttt/vskin/icon_reset")
 
--- TODO: use actual icons for these
-local materialRandomOn = Material("vgui/ttt/vskin/icon_checkmark")
-local materialRandomOff = Material("vgui/ttt/vskin/icon_cross")
--- TODO: decide on final colors for these
-local colorRandomOn = COLOR_OLIVE
-local colorRandomOff = COLOR_ORANGE
+local vskinGetAccentColor = vskin.GetAccentColor
+
+local materialRandomOn = Material("ttt2pms/random-icon")
+local materialRandomOff = Material("ttt2pms/not-random-icon")
 
 local markerWarningNotOverridden = {}
 
@@ -385,11 +383,14 @@ function ModelSelectorPanel_TTT2PMS:_MakeBodygroupAllRow(form)
     left:SetTall(32)
     function left:Paint(w, h)
         derma.SkinHook("Paint", "FormLabelTTT2", self, w, h)
+        return true
     end
+
+    local accentColor = vskinGetAccentColor()
 
     local randomOffBtn = MakeFormIconButton(form)
     randomOffBtn.iconMaterial = materialRandomOff
-    randomOffBtn.colorBackground = colorRandomOff
+    randomOffBtn.colorBackground = accentColor
     randomOffBtn.roundedCorner = false
     randomOffBtn.DoClick = function()
         self:_SetAllBodygroupRandomState(false)
@@ -397,7 +398,7 @@ function ModelSelectorPanel_TTT2PMS:_MakeBodygroupAllRow(form)
 
     local randomOnBtn = MakeFormIconButton(form)
     randomOnBtn.iconMaterial = materialRandomOn
-    randomOnBtn.colorBackground = colorRandomOn
+    randomOnBtn.colorBackground = accentColor
     randomOnBtn.roundedCorner = false
     randomOnBtn.DoClick = function()
         self:_SetAllBodygroupRandomState(true)
@@ -413,7 +414,7 @@ function ModelSelectorPanel_TTT2PMS:_MakeBodygroupAllRow(form)
     -- param order is [left, right, buttonReset, buttonToggle, buttonRun]
     -- display order is [left ---- right, buttonRun, buttonToggle, buttonReset]
     -- we want to show [left ---- randomOffBtn, randomOnBtn, resetBtn]
-    form:AddItem(left, sizingFiller, resetBtn, randomOnBtn, randomOffBtn)
+    form:AddItem(left, nil, resetBtn, randomOnBtn, randomOffBtn)
 
     return left:GetParent()
 end
@@ -423,6 +424,8 @@ end
 ---@param label string
 ---@return DNumberWangTTT2
 function ModelSelectorPanel_TTT2PMS:_MakeWangForBodygroup(form, bgrp, label)
+    local accentColor = vskinGetAccentColor()
+
     ---@type DNumberWangTTT2
     local wang
     wang = form:MakeNumberWang({
@@ -435,7 +438,7 @@ function ModelSelectorPanel_TTT2PMS:_MakeWangForBodygroup(form, bgrp, label)
         initial = bgrp.value,
         enableToggle = true,
         toggleIconMaterial = { materialRandomOff, materialRandomOn },
-        toggleColorBackground = { colorRandomOff, colorRandomOn },
+        toggleColorBackground = { accentColor, accentColor },
         toggleInitialState = bgrp.random and 2 or 1,
         OnClickToggle = function(_, state)
             local rand = state == 2
